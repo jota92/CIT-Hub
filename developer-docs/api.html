@@ -19,27 +19,28 @@
       <p class="eyebrow">CIT HUB EXTENSIONS</p><p class="doc-kicker">開発者ドキュメント <span> / </span> APIリファレンス</p>
       <h1>HTMLで、<br class="desktop-break">CIT Hubを拡張する。</h1>
       <p class="lead">HTML・CSS・JavaScriptでローカルWeb Appを作り、CIT Hubの審査済みブリッジから本人データと端末機能を利用します。</p>
-      <div class="doc-actions"><a class="doc-button primary" href="guide.html">開発を始める</a><a class="doc-button" href="assets/cithub-extension-kit.zip?v=80.0" download>Web App SDKをダウンロード</a><a class="doc-button quiet" href="api.md" download>Markdown仕様書</a><a class="doc-button quiet" href="api-reference.json" download>機械可読リファレンス</a></div>
+      <div class="doc-actions"><a class="doc-button primary" href="guide.html">開発を始める</a><a class="doc-button" href="#operations">全API操作を見る</a><a class="doc-button" href="assets/cithub-extension-kit.zip?v=2.1.0" download>Web App SDKをダウンロード</a><a class="doc-button quiet" href="api.md" download>Markdown仕様書</a><a class="doc-button quiet" href="api-reference.json" download>機械可読リファレンス</a></div>
       <div class="meta"><span><strong>Host API</strong> v80</span><span><strong>UI</strong> Local HTML WebView</span><span><strong>対象</strong> iOS・iPadOS・macOS・Android</span></div>
       <div class="callout"><strong>画面を作る</strong><br>拡張機能の画面はHTML・CSS・JavaScriptで作成します。データ取得やCIT Hub機能の呼び出しには<code>window.CITHub.call(operation, args)</code>を使います。</div>
-      <div class="doc-intro-grid"><a class="doc-intro-card" href="#quickstart"><span class="card-index">01</span><strong>まず動かす</strong><span>HTMLをJSONへビルドして試す。</span><span class="card-arrow" aria-hidden="true">→</span></a><a class="doc-intro-card" href="#bridge"><span class="card-index">02</span><strong>ブリッジを使う</strong><span>本人データと端末機能を安全に呼び出す。</span><span class="card-arrow" aria-hidden="true">→</span></a><a class="doc-intro-card" href="#permissions"><span class="card-index">03</span><strong>審査に出す</strong><span>権限と安全境界を確認する。</span><span class="card-arrow" aria-hidden="true">→</span></a></div>
-      <section id="quickstart" data-title="はじめに" data-group="開始する"><h2>はじめに</h2><p>SDK ZIPを展開し、HTMLファイルとmetadata JSONを作成します。</p><div class="codebox"><button class="copy" type="button">コピー</button><pre><code>npm install
-npm run build:web -- examples/web-app-study-timer.html \
-  --metadata examples/web-app-study-timer.json \
-  --out dist/study-timer.json</code></pre></div><p>生成物は<code>schemaVersion: 2</code>、<code>ui.mode: "web"</code>、<code>content: []</code>、<code>webApp.files["index.html"]</code>を含みます。</p></section>
-      <section id="manifest" data-title="Manifest" data-group="基礎"><h2>manifest</h2><pre><code>{
-  "schemaVersion": 2,
-  "ui": { "mode": "web" },
-  "content": [],
-  "webApp": {
-    "entry": "index.html",
-    "entrypoint": "index.html",
-    "files": { "index.html": "&lt;!doctype html&gt;..." },
-    "contentHash": "sha256-..."
-  }
-}</code></pre><p>HTMLファイルをエントリーポイントとして指定します。</p></section>
+      <div class="doc-intro-grid"><a class="doc-intro-card" href="#quickstart"><span class="card-index">01</span><strong>まず動かす</strong><span>HTMLをアプリへ直接提出して試す。</span><span class="card-arrow" aria-hidden="true">→</span></a><a class="doc-intro-card" href="#api-purpose"><span class="card-index">02</span><strong>できることを知る</strong><span>データと端末機能の使いどころを確認する。</span><span class="card-arrow" aria-hidden="true">→</span></a><a class="doc-intro-card" href="#data-flow"><span class="card-index">03</span><strong>データを表示する</strong><span>呼び出し、画面反映、保存の流れを作る。</span><span class="card-arrow" aria-hidden="true">→</span></a></div>
+      <section id="quickstart" data-title="はじめに" data-group="開始する"><h2>はじめに</h2><p>拡張機能はHTML Webアプリとして作成します。HTMLファイルにCSSとJavaScriptをすべて記載し、CIT Hubアプリの「拡張機能をアップロード」からHTMLファイルを選択するか、HTML本文を貼り付けてください。AI作成機能も同じHTML Webアプリを生成します。</p><p>名前、バージョン、説明、権限はアプリ内で設定します。本人用プレビューで動作確認後、審査状況から審査へ提出します。提出形式はHTMLのみです。</p></section>
       <a id="ui"></a><section id="web-app" data-title="Web App" data-group="基礎"><h2>Web App</h2><p>Web AppはCIT Hub内の隔離されたローカルWebViewで実行されます。外部スクリプト、外部CSS、外部画像、iframe、<code>fetch</code>、XHR、WebSocket、Service Worker、<code>eval</code>、<code>Function</code>、動的import、任意のネイティブコードは使用できません。</p><p>画面は標準DOM、CSS、SVG、Canvas、Web Animationsで作成できます。</p></section>
-      <section id="reference" data-title="戻り値と型" data-group="CIT Hubデータ"><h2>戻り値と型</h2><p>全APIの引数、戻り値、権限、ユーザー操作、対応OSは<a href="api-reference.json">機械可読リファレンス</a>にJSON形式で掲載しています。API呼び出しは成功時に値を返し、失敗時は<code>{code, message}</code>形式のエラーで拒否されます。</p><pre><code>try {
+      <section id="api-purpose" data-title="APIでできること" data-group="開始する"><h2>APIでできること</h2><p>CIT Hub APIは、隔離されたHTMLに必要な本人データと端末機能だけを渡すためのブリッジです。時間割や課題の可視化、カメラ・センサーを使う記録ツール、通知・共有を使う日常ツールなどを作れます。</p><div class="api-domain-grid"><a href="#data"><span>01</span><strong>学生生活データ</strong><small>時間割、課題、ToDo、授業メモを画面に表示・整理する。</small></a><a href="#device"><span>02</span><strong>端末機能</strong><small>カメラ、写真、ファイル、音声、センサー、通知、共有、ブラウザを利用する。</small></a><a href="#storage"><span>03</span><strong>端末内保存</strong><small>入力内容、ゲームの進行、個人設定、下書きを次回起動時まで保持する。</small></a><a href="#server"><span>04</span><strong>拡張機能サーバー</strong><small>審査済みの拡張機能だけが、機能専用のデータや処理を利用できる。</small></a><a href="#permissions"><span>05</span><strong>権限と安全性</strong><small>必要な機能だけを宣言し、利用者の端末上で許可・実行する。</small></a><a href="#operations"><span>06</span><strong>全操作の仕様</strong><small>各操作の引数、戻り値、必要な権限、対応環境を確認する。</small></a></div><div class="callout subtle"><strong>データは自動では渡されません。</strong><br>Web Appが必要な操作を明示して呼び出したときだけ、許可された本人の値がPromiseの戻り値として届きます。パスワード、ワンタイムコード、Cookie、他ユーザー情報、管理者情報は渡されません。</div></section>
+      <section id="data-flow" data-title="データの受け渡し" data-group="開始する"><h2>Web Appへのデータの渡し方</h2><p>HTMLは初期表示後に<code>window.CITHub.call()</code>で操作名と引数を渡します。ホストが権限・端末の対応状況・ユーザー操作の要否を検査し、成功した値だけをWeb AppのJavaScriptへ返します。受け取った値は通常のDOM操作で画面へ描画します。</p><ol class="data-flow"><li><strong>呼び出す</strong><span>必要なデータまたは端末機能を、操作名とJSON形式の引数で指定します。</span></li><li><strong>受け取る</strong><span>戻り値はPromiseで届きます。操作ごとの正確な形は<a href="#operations">全API操作</a>で確認します。</span></li><li><strong>画面へ反映する</strong><span>受け取った値を検証してから、DOM、Canvas、SVGなどで表示します。</span></li><li><strong>必要なら保存する</strong><span>利用者が作った内容は<code>storage.set</code>へ保存し、次回は<code>storage.get</code>で復元します。</span></li></ol><div class="codebox"><button class="copy" type="button">コピー</button><pre><code>async function loadToday() {
+  try {
+    const result = await window.CITHub.call('cit.timetable.today', {});
+    renderTimetable(result); // 戻り値の形は操作一覧の「cit.timetable.today」を参照
+  } catch (error) {
+    showError(error.message || '時間割を読み込めませんでした。');
+  }
+}
+
+async function saveDraft(draft) {
+  await window.CITHub.call('storage.set', {
+    key: 'my-extension.draft', value: draft
+  });
+}</code></pre></div><p>Web AppのJavaScriptから外部へ直接送信することはできません。データを扱うときは、各操作の権限・戻り値・保存範囲を確認して、画面上で分かる形で利用してください。</p></section>
+      <section id="reference" data-title="戻り値と型" data-group="CIT Hubデータ"><h2>戻り値と型</h2><p>全API操作の引数、戻り値、権限、ユーザー操作、対応OSはこのページの<a href="#operations">全API操作</a>と<a href="api-reference.json">機械可読リファレンス</a>で確認できます。API呼び出しは成功時に値を返し、失敗時は<code>{code, message}</code>形式のエラーで拒否されます。端末機能、本人データ、保存、共有、通知、ネットワーク、サーバー機能も同じ<code>window.CITHub.call()</code>から呼び出します。</p><pre><code>try {
   const data = await window.CITHub.call('camera.capture', {
     key: 'photo', kind: 'photo', maxSeconds: 0
   });
@@ -48,8 +49,8 @@ npm run build:web -- examples/web-app-study-timer.html \
 }</code></pre></section><section id="bridge" data-title="CITHub bridge" data-group="CIT Hubデータ"><h2>CIT Hubブリッジ</h2><p>HTMLからCIT Hubの機能を使う唯一の入口は<code>window.CITHub</code>です。</p><pre><code>const host = await window.CITHub.ready();
 const today = await window.CITHub.call('cit.timetable.today', {});
 const stop = window.CITHub.on('resume', () =&gt; refresh());</code></pre><p><code>ready()</code>はホスト情報、<code>on()</code>は解除関数、<code>call()</code>は権限と端末Capabilityを検査した結果を返します。非同期処理は必ず<code>try/catch</code>で扱います。</p></section>
-      <section id="data" data-title="本人データ" data-group="CIT Hubデータ"><h2>本人データ</h2><div class="tablewrap"><table><thead><tr><th>operation</th><th>権限</th><th>用途</th></tr></thead><tbody><tr><td><code>cit.timetable.today</code><br><code>tomorrow</code> / <code>week</code></td><td>timetable.read</td><td>時間割</td></tr><tr><td><code>cit.courses.list</code> / <code>search</code></td><td>timetable.read</td><td>履修授業</td></tr><tr><td><code>cit.assignments.list</code> / <code>pending</code> / <code>overdue</code></td><td>assignments.read</td><td>課題</td></tr><tr><td><code>cit.todo.list</code></td><td>todos.read</td><td>ToDo</td></tr><tr><td><code>cit.courseNotes.list</code> / <code>get</code></td><td>courseNotes.read</td><td>授業メモ</td></tr><tr><td><code>cit.calendar.events</code> / <code>holidays</code></td><td>calendar.read</td><td>学年暦</td></tr><tr><td><code>cit.bus.next</code> / <code>timetable</code></td><td>bus.read</td><td>バス</td></tr><tr><td><code>cit.cafeteria.menu</code> / <code>hours</code></td><td>cafeteria.read</td><td>食堂</td></tr></tbody></table></div></section>
-      <section id="device" data-title="端末機能" data-group="端末機能"><h2>端末機能</h2><p>端末機能は <code>window.CITHub.call(operation, args)</code> から利用します。manifestへ権限を宣言し、カメラ・写真・センサー・通知などは必ず利用者の操作から呼び出してください。</p><div class="tablewrap"><table><thead><tr><th>operation</th><th>権限</th><th>条件</th></tr></thead><tbody><tr><td><code>camera.available</code> / <code>camera.capture</code></td><td>camera.use, files.selection.read</td><td>撮影はボタン操作。動画はmicrophone.useも必要</td></tr><tr><td><code>camera.scan</code> / <code>scanner.document</code></td><td>camera.use、文書スキャンはfiles.storage</td><td>QR・バーコード・PDFスキャン</td></tr><tr><td><code>files.selection.pick</code> / <code>pickMultiple</code></td><td>files.user, files.selection.read</td><td>写真・動画・音声・PDFなどをOSピッカーで選択</td></tr><tr><td><code>photos.save</code></td><td>photos.user, files.selection.read</td><td>写真フォルダへ保存。OS確認あり</td></tr><tr><td><code>audio.record</code> / <code>audio.stopRecording</code></td><td>microphone.use, files.selection.read</td><td>録音はボタン操作</td></tr><tr><td><code>sensors.read</code></td><td>sensors.motion</td><td>加速度・ジャイロ・磁気・姿勢</td></tr><tr><td><code>device.info</code> / <code>permissions.status</code> / <code>permissions.request</code></td><td>対象権限</td><td>端末CapabilityとOS権限</td></tr><tr><td><code>browser.open</code> / <code>browser.openExternal</code></td><td>browser.open</td><td>HTTPSのみ。ユーザー操作が必要</td></tr><tr><td><code>notification.schedule</code></td><td>notifications.schedule</td><td>通知権限とユーザー操作が必要</td></tr></tbody></table></div><div class="codebox"><pre><code>document.querySelector('#photo').onclick = async () =&gt; {
+      <section id="data" data-title="本人データ" data-group="CIT Hubデータ"><h2>本人データ</h2><div class="tablewrap"><table><thead><tr><th>operation</th><th>権限</th><th>用途</th></tr></thead><tbody><tr><td><code>cit.timetable.today</code><br><code>tomorrow</code> / <code>week</code></td><td>timetable.read</td><td>時間割</td></tr><tr><td><code>cit.courses.list</code> / <code>search</code></td><td>timetable.read</td><td>履修授業</td></tr><tr><td><code>cit.assignments.list</code> / <code>pending</code> / <code>overdue</code></td><td>assignments.read</td><td>課題</td></tr><tr><td><code>cit.todo.list</code></td><td>todos.read</td><td>ToDo</td></tr><tr><td><code>cit.courseNotes.list</code> / <code>get</code></td><td>courseNotes.read</td><td>授業メモ</td></tr><tr><td><code>cit.calendar.weekNumber</code></td><td>calendar.read</td><td>学年情報</td></tr></tbody></table></div></section>
+      <section id="device" data-title="端末機能" data-group="端末機能"><h2>端末機能</h2><p>端末機能は <code>window.CITHub.call(operation, args)</code> から利用します。アプリ内の権限設定で必要な権限を宣言し、カメラ・写真・センサー・通知などは必ず利用者の操作から呼び出してください。</p><div class="tablewrap"><table><thead><tr><th>operation</th><th>権限</th><th>条件</th></tr></thead><tbody><tr><td><code>camera.available</code> / <code>camera.capture</code></td><td>camera.use, files.selection.read</td><td>撮影はボタン操作。動画はmicrophone.useも必要</td></tr><tr><td><code>camera.scan</code> / <code>scanner.document</code></td><td>camera.use、文書スキャンはfiles.storage</td><td>QR・バーコード・PDFスキャン</td></tr><tr><td><code>files.selection.pick</code> / <code>pickMultiple</code></td><td>files.user, files.selection.read</td><td>写真・動画・音声・PDFなどをOSピッカーで選択</td></tr><tr><td><code>photos.save</code></td><td>photos.user, files.selection.read</td><td>写真フォルダへ保存。OS確認あり</td></tr><tr><td><code>audio.record</code> / <code>audio.stopRecording</code></td><td>microphone.use, files.selection.read</td><td>録音はボタン操作</td></tr><tr><td><code>sensors.read</code></td><td>sensors.motion</td><td>加速度・ジャイロ・磁気・姿勢</td></tr><tr><td><code>device.info</code> / <code>permissions.status</code> / <code>permissions.request</code></td><td>対象権限</td><td>端末CapabilityとOS権限</td></tr><tr><td><code>browser.open</code> / <code>browser.openExternal</code></td><td>browser.open</td><td>HTTPSのみ。ユーザー操作が必要</td></tr><tr><td><code>notification.schedule</code></td><td>notifications.schedule</td><td>通知権限とユーザー操作が必要</td></tr></tbody></table></div><div class="codebox"><pre><code>document.querySelector('#photo').onclick = async () =&gt; {
   const result = await window.CITHub.call('camera.capture', {
     key: 'capturedPhoto', kind: 'photo', maxSeconds: 0
   });
@@ -62,11 +63,1847 @@ document.querySelector('#motion').onclick = async () =&gt; {
   });
   console.log(result);
 };</code></pre></div><p>ユーザーのCIT Hub内情報は、<code>profile.read</code>、<code>settings.read</code>、<code>extensions.read</code>、<code>timetable.read</code>、<code>assignments.read</code>など必要な権限を宣言した場合だけ取得できます。パスワード、OTP秘密鍵、Cookie、セッショントークン、他ユーザー情報は取得できません。</p></section>
-      <section id="storage" data-title="保存" data-group="データと端末"><h2>保存</h2><p><code>storage.get/set/has/remove/keys</code>は拡張機能・ユーザーごとの端末内保存です。<code>secureStorage</code>は保護領域、<code>files.*</code>は拡張機能専用領域です。他ユーザーのデータは取得できません。</p></section>
-      <section id="server" data-title="拡張機能サーバー" data-group="サーバー"><h2>拡張機能サーバー</h2><p><code>server.function</code>、<code>server.cron.*</code>、<code>server.files.*</code>、<code>server.db.*</code>、<code>server.kv.*</code>は宣言権限と審査を必要とします。パスワード、OTP、Cookie、セッショントークン、管理者データ、他ユーザーのデータは渡されません。</p></section>
+      <section id="storage" data-title="保存" data-group="データと端末"><h2>保存</h2><p><code>storage.get/set/has/remove/keys</code>は、拡張機能と署名済みユーザーに分離された端末内保存です。入力内容や進行状況は<code>storage.set</code>で保存し、起動時に<code>storage.get</code>で復元します。<code>secureStorage</code>は保護領域、<code>files.*</code>は拡張機能専用領域です。他ユーザーのデータは取得できません。</p><div class="codebox"><button class="copy" type="button">コピー</button><pre><code>const key = 'roulette.items';
+const restored = await window.CITHub.call('storage.get', { key });
+let items = Array.isArray(restored) ? restored : [];
+
+async function saveItems(nextItems) {
+  items = nextItems;
+  await window.CITHub.call('storage.set', { key, value: items });
+}</code></pre></div><p>ブラウザの<code>localStorage</code>やCookieではなく、このAPIを使ってください。保存に失敗しても画面上の入力値は維持し、再試行できる状態を表示します。</p></section>
+      <section id="server" data-title="拡張機能サーバー" data-group="サーバー"><h2>拡張機能サーバー</h2><p><code>server.function</code>、<code>server.cron.*</code>、<code>server.files</code>、<code>server.db.*</code>、<code>server.kv.*</code>は宣言権限と審査を必要とします。パスワード、OTP、Cookie、セッショントークン、管理者データ、他ユーザーのデータは渡されません。</p><p><code>server.files</code>は<code>action: list/get/put/delete</code>で扱います。<code>server.db.insert/query/update/delete/transaction</code>は拡張機能ごとに分離された暗号化レコードです。<code>server.kv.get/set/delete</code>はキー・バリュー保存で、キーは1〜90文字です。引数と戻り値はこのページの<a href="#operations">全API操作</a>に記載し、更新・削除では取得した<code>revision</code>を<code>expectedRevision</code>へ渡します。</p></section>
       <section id="permissions" data-title="権限と互換性" data-group="公開と互換性"><h2>権限と安全性</h2><p>利用する本人データ・端末機能だけを<code>permissions</code>へ宣言します。権限、OS許可、ユーザー操作、Host APIバージョンをホストが検査します。外部通信が必要な場合もHTMLから直接通信せず、許可されたブリッジを使用します。</p></section>
 
       <section id="errors" data-title="エラー" data-group="公開と互換性"><h2>エラー</h2><p><code>permission_denied</code>、<code>user_action_required</code>、<code>unsupported</code>、<code>network_error</code>、<code>not_found</code>、<code>rate_limited</code>、<code>storage_error</code>、<code>validation_error</code>、<code>host_update_required</code>を画面へ表示し、再試行や設定変更を案内してください。</p></section>
+
+
+
+
+
+
+
+    <!-- GENERATED API OPERATIONS START -->
+<section id="operations" data-title="全API操作" data-group="APIリファレンス">
+  <h2>全API操作</h2>
+  <p>すべての操作は <code>window.CITHub.call(operation, args)</code> で呼び出します。検索結果には、引数・戻り値・必要な権限・ユーザー操作・対応環境を表示します。</p>
+  <div class="operations-tools"><label for="operation-search">操作を検索</label><input id="operation-search" type="search" placeholder="例: storage / timetable / camera" autocomplete="off"><span id="operation-count" aria-live="polite">136件</span></div>
+  <div class="operations-list"><details class="operation" data-search="accessibility.status  自動実行 ios ipados macos android">
+  <summary><code>accessibility.status</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;supported&quot;: &quot;boolean&quot;,
+  &quot;enabled&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="analytics.event analytics.collect 自動実行 ios ipados macos android">
+  <summary><code>analytics.event</code><span>analytics.collect</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>analytics.collect</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;recorded&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="app.capabilities  自動実行 ios ipados macos android">
+  <summary><code>app.capabilities</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;capabilities&quot;: &quot;string[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="app.environment  自動実行 ios ipados macos android">
+  <summary><code>app.environment</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;development|production&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="app.extensionid  自動実行 ios ipados macos android">
+  <summary><code>app.extensionId</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;string&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="app.hostversion  自動実行 ios ipados macos android">
+  <summary><code>app.hostVersion</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;string&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="app.version  自動実行 ios ipados macos android">
+  <summary><code>app.version</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;string&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="audio.record microphone.use + files.selection.read ユーザー操作 ios ipados macos android">
+  <summary><code>audio.record</code><span>microphone.use + files.selection.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>microphone.use + files.selection.read</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;maxSeconds&quot;: &quot;1-300&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;size&quot;: &quot;number&quot;,
+  &quot;mimeType&quot;: &quot;audio/mp4&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="audio.stoprecording microphone.use + files.selection.read 自動実行 ios ipados macos android">
+  <summary><code>audio.stopRecording</code><span>microphone.use + files.selection.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>microphone.use + files.selection.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;stopped&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="auth.logout  自動実行 ios ipados macos android">
+  <summary><code>auth.logout</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;authenticated&quot;: &quot;boolean?&quot;,
+  &quot;provider&quot;: &quot;string?&quot;,
+  &quot;expiresAt&quot;: &quot;ISO datetime|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="auth.tokenstatus  自動実行 ios ipados macos android">
+  <summary><code>auth.tokenStatus</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;authenticated&quot;: &quot;boolean?&quot;,
+  &quot;provider&quot;: &quot;string?&quot;,
+  &quot;expiresAt&quot;: &quot;ISO datetime|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="background.status  自動実行 ios ipados macos android">
+  <summary><code>background.status</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;running&quot;: &quot;boolean&quot;,
+  &quot;supported&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="browser.open browser.open ユーザー操作 ios ipados macos android">
+  <summary><code>browser.open</code><span>browser.open</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>browser.open</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;url&quot;: &quot;HTTPS URL&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;opened&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="browser.openexternal browser.open ユーザー操作 ios ipados macos android">
+  <summary><code>browser.openExternal</code><span>browser.open</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>browser.open</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;url&quot;: &quot;HTTPS URL&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;opened&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="camera.available camera.use 自動実行 ios ipados android">
+  <summary><code>camera.available</code><span>camera.use</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>camera.use</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;available&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="camera.capture camera.use + files.selection.read ユーザー操作 ios ipados android">
+  <summary><code>camera.capture</code><span>camera.use + files.selection.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>camera.use + files.selection.read</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string, 1-40 characters&quot;,
+  &quot;kind&quot;: &quot;photo|video&quot;,
+  &quot;maxSeconds&quot;: &quot;0 for photo, 1-60 for video&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;size&quot;: &quot;number&quot;,
+  &quot;mimeType&quot;: &quot;image/jpeg|video/quicktime|video/mp4&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="camera.scan camera.use ユーザー操作 ios ipados android">
+  <summary><code>camera.scan</code><span>camera.use</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>camera.use</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;format&quot;: &quot;qr|barcode&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;string&quot;,
+  &quot;format&quot;: &quot;qr|barcode&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="capabilities.has  自動実行 ios ipados macos android">
+  <summary><code>capabilities.has</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;available&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.assignments.between assignments.read 自動実行 ios ipados macos android">
+  <summary><code>cit.assignments.between</code><span>assignments.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>assignments.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;from&quot;: &quot;ISO date&quot;,
+  &quot;to&quot;: &quot;ISO date&quot;,
+  &quot;limit&quot;: &quot;number?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;Assignment[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.assignments.bycourse assignments.read 自動実行 ios ipados macos android">
+  <summary><code>cit.assignments.byCourse</code><span>assignments.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>assignments.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;courseId&quot;: &quot;string&quot;,
+  &quot;limit&quot;: &quot;number?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;Assignment[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.assignments.duesoon  自動実行 ios ipados macos android">
+  <summary><code>cit.assignments.dueSoon</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;days&quot;: &quot;number? (1-90)&quot;,
+  &quot;limit&quot;: &quot;number?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;Assignment[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.assignments.get assignments.read 自動実行 ios ipados macos android">
+  <summary><code>cit.assignments.get</code><span>assignments.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>assignments.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;id&quot;: &quot;string&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;Assignment[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.assignments.list assignments.read 自動実行 ios ipados macos android">
+  <summary><code>cit.assignments.list</code><span>assignments.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>assignments.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;courseId&quot;: &quot;string?&quot;,
+  &quot;limit&quot;: &quot;number?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;Assignment[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.assignments.overdue  自動実行 ios ipados macos android">
+  <summary><code>cit.assignments.overdue</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;limit&quot;: &quot;number?&quot;,
+  &quot;courseId&quot;: &quot;string?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;Assignment[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.assignments.pending  自動実行 ios ipados macos android">
+  <summary><code>cit.assignments.pending</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;limit&quot;: &quot;number?&quot;,
+  &quot;courseId&quot;: &quot;string?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;Assignment[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.assignments.search assignments.read 自動実行 ios ipados macos android">
+  <summary><code>cit.assignments.search</code><span>assignments.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>assignments.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;query&quot;: &quot;string&quot;,
+  &quot;limit&quot;: &quot;number?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;Assignment[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.calendar.weeknumber calendar.read 自動実行 ios ipados macos android">
+  <summary><code>cit.calendar.weekNumber</code><span>calendar.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>calendar.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;AcademicCalendarEvent[]&quot;,
+  &quot;isClassDay&quot;: &quot;boolean|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.coursenotes.get  自動実行 ios ipados macos android">
+  <summary><code>cit.courseNotes.get</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;id&quot;: &quot;string&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;item&quot;: &quot;CourseNote|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.coursenotes.list coursenotes.read 自動実行 ios ipados macos android">
+  <summary><code>cit.courseNotes.list</code><span>courseNotes.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>courseNotes.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;courseId&quot;: &quot;string?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;CourseNote[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.coursenotes.write  自動実行 ios ipados macos android">
+  <summary><code>cit.courseNotes.write</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;content&quot;: &quot;string&quot;,
+  &quot;expected&quot;: &quot;string|null&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;saved&quot;: &quot;boolean&quot;,
+  &quot;revision&quot;: &quot;number?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.courses.byweekday timetable.read 自動実行 ios ipados macos android">
+  <summary><code>cit.courses.byWeekday</code><span>timetable.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>timetable.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;weekday&quot;: &quot;number (1-7)&quot;,
+  &quot;limit&quot;: &quot;number?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;CourseOccurrence[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.courses.forperiod timetable.read 自動実行 ios ipados macos android">
+  <summary><code>cit.courses.forPeriod</code><span>timetable.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>timetable.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;period&quot;: &quot;string&quot;,
+  &quot;limit&quot;: &quot;number?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;CourseOccurrence[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.courses.get  自動実行 ios ipados macos android">
+  <summary><code>cit.courses.get</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;courseId&quot;: &quot;string&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;item&quot;: &quot;Course|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.courses.list timetable.read 自動実行 ios ipados macos android">
+  <summary><code>cit.courses.list</code><span>timetable.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>timetable.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;query&quot;: &quot;string?&quot;,
+  &quot;courseId&quot;: &quot;string?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;Course[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.courses.search  自動実行 ios ipados macos android">
+  <summary><code>cit.courses.search</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;query&quot;: &quot;string&quot;,
+  &quot;limit&quot;: &quot;number?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;Course[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.query  自動実行 ios ipados macos android">
+  <summary><code>cit.query</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;args&quot;: &quot;JSON object?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;JSON value|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.settings.language settings.read 自動実行 ios ipados macos android">
+  <summary><code>cit.settings.language</code><span>settings.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>settings.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;JSON value|null&quot;,
+  &quot;settings&quot;: &quot;JSON object&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.timetable.at timetable.read 自動実行 ios ipados macos android">
+  <summary><code>cit.timetable.at</code><span>timetable.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>timetable.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;date&quot;: &quot;ISO date&quot;,
+  &quot;period&quot;: &quot;string?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;CourseOccurrence[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.timetable.current  自動実行 ios ipados macos android">
+  <summary><code>cit.timetable.current</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;item&quot;: &quot;CourseOccurrence|null&quot;,
+  &quot;items&quot;: &quot;CourseOccurrence[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.timetable.freeperiods timetable.read 自動実行 ios ipados macos android">
+  <summary><code>cit.timetable.freePeriods</code><span>timetable.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>timetable.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;date&quot;: &quot;ISO date?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;CourseOccurrence[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.timetable.next  自動実行 ios ipados macos android">
+  <summary><code>cit.timetable.next</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;item&quot;: &quot;CourseOccurrence|null&quot;,
+  &quot;items&quot;: &quot;CourseOccurrence[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.timetable.today timetable.read 自動実行 ios ipados macos android">
+  <summary><code>cit.timetable.today</code><span>timetable.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>timetable.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;date&quot;: &quot;ISO date for date-based calls&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;CourseOccurrence[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.timetable.tomorrow  自動実行 ios ipados macos android">
+  <summary><code>cit.timetable.tomorrow</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;item&quot;: &quot;CourseOccurrence|null&quot;,
+  &quot;items&quot;: &quot;CourseOccurrence[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.timetable.week  自動実行 ios ipados macos android">
+  <summary><code>cit.timetable.week</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;CourseOccurrence[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.todo.list todos.read 自動実行 ios ipados macos android">
+  <summary><code>cit.todo.list</code><span>todos.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>todos.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;includeCompleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;items&quot;: &quot;Todo[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cit.todo.write  自動実行 ios ipados macos android">
+  <summary><code>cit.todo.write</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;action&quot;: &quot;create|update|delete|complete|uncomplete&quot;,
+  &quot;id&quot;: &quot;string?&quot;,
+  &quot;value&quot;: &quot;JSON object?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;saved&quot;: &quot;boolean&quot;,
+  &quot;item&quot;: &quot;Todo|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="clipboard.read clipboard.read or clipboard.write ユーザー操作 ios ipados macos android">
+  <summary><code>clipboard.read</code><span>clipboard.read or clipboard.write</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>clipboard.read or clipboard.write</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;text&quot;: &quot;string for write&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;text&quot;: &quot;string|null&quot;,
+  &quot;written&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="clipboard.write  自動実行 ios ipados macos android">
+  <summary><code>clipboard.write</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;written&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cloud.user.delete cloud.storage 自動実行 ios ipados macos android">
+  <summary><code>cloud.user.delete</code><span>cloud.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>cloud.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;JSON value|null&quot;,
+  &quot;revision&quot;: &quot;number?&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cloud.user.get cloud.storage 自動実行 ios ipados macos android">
+  <summary><code>cloud.user.get</code><span>cloud.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>cloud.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;JSON value|null&quot;,
+  &quot;revision&quot;: &quot;number?&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="cloud.user.set cloud.storage 自動実行 ios ipados macos android">
+  <summary><code>cloud.user.set</code><span>cloud.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>cloud.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;JSON value|null&quot;,
+  &quot;revision&quot;: &quot;number?&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="device.info  自動実行 ios ipados macos android">
+  <summary><code>device.info</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;platform&quot;: &quot;ios|ipados|macos|android&quot;,
+  &quot;osVersion&quot;: &quot;string&quot;,
+  &quot;deviceClass&quot;: &quot;string&quot;,
+  &quot;screen&quot;: {
+    &quot;width&quot;: &quot;number&quot;,
+    &quot;height&quot;: &quot;number&quot;,
+    &quot;scale&quot;: &quot;number&quot;,
+    &quot;orientation&quot;: &quot;portrait|landscape&quot;
+  },
+  &quot;locale&quot;: &quot;string&quot;,
+  &quot;timezone&quot;: &quot;string&quot;,
+  &quot;appearance&quot;: &quot;light|dark&quot;,
+  &quot;capabilities&quot;: &quot;string[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="extension.route  自動実行 ios ipados macos android">
+  <summary><code>extension.route</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;action&quot;: &quot;lookup|open|request|link&quot;,
+  &quot;id&quot;: &quot;string&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;opened&quot;: &quot;boolean&quot;,
+  &quot;item&quot;: &quot;Extension|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.copy files.storage 自動実行 ios ipados macos android">
+  <summary><code>files.copy</code><span>files.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string?&quot;,
+  &quot;size&quot;: &quot;number?&quot;,
+  &quot;mimeType&quot;: &quot;string?&quot;,
+  &quot;width&quot;: &quot;number?&quot;,
+  &quot;height&quot;: &quot;number?&quot;,
+  &quot;duration&quot;: &quot;number?&quot;,
+  &quot;saved&quot;: &quot;boolean?&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.delete files.storage 自動実行 ios ipados macos android">
+  <summary><code>files.delete</code><span>files.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string?&quot;,
+  &quot;size&quot;: &quot;number?&quot;,
+  &quot;mimeType&quot;: &quot;string?&quot;,
+  &quot;width&quot;: &quot;number?&quot;,
+  &quot;height&quot;: &quot;number?&quot;,
+  &quot;duration&quot;: &quot;number?&quot;,
+  &quot;saved&quot;: &quot;boolean?&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.exists files.storage 自動実行 ios ipados macos android">
+  <summary><code>files.exists</code><span>files.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string?&quot;,
+  &quot;size&quot;: &quot;number?&quot;,
+  &quot;mimeType&quot;: &quot;string?&quot;,
+  &quot;width&quot;: &quot;number?&quot;,
+  &quot;height&quot;: &quot;number?&quot;,
+  &quot;duration&quot;: &quot;number?&quot;,
+  &quot;saved&quot;: &quot;boolean?&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.export files.storage ユーザー操作 ios ipados macos android">
+  <summary><code>files.export</code><span>files.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.storage</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string?&quot;,
+  &quot;size&quot;: &quot;number?&quot;,
+  &quot;mimeType&quot;: &quot;string?&quot;,
+  &quot;width&quot;: &quot;number?&quot;,
+  &quot;height&quot;: &quot;number?&quot;,
+  &quot;duration&quot;: &quot;number?&quot;,
+  &quot;saved&quot;: &quot;boolean?&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.image.transform  自動実行 ios ipados macos android">
+  <summary><code>files.image.transform</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;action&quot;: &quot;string&quot;,
+  &quot;options&quot;: &quot;JSON object?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;size&quot;: &quot;number&quot;,
+  &quot;mimeType&quot;: &quot;string&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.info files.storage 自動実行 ios ipados macos android">
+  <summary><code>files.info</code><span>files.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string?&quot;,
+  &quot;size&quot;: &quot;number?&quot;,
+  &quot;mimeType&quot;: &quot;string?&quot;,
+  &quot;width&quot;: &quot;number?&quot;,
+  &quot;height&quot;: &quot;number?&quot;,
+  &quot;duration&quot;: &quot;number?&quot;,
+  &quot;saved&quot;: &quot;boolean?&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.list files.storage 自動実行 ios ipados macos android">
+  <summary><code>files.list</code><span>files.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string?&quot;,
+  &quot;size&quot;: &quot;number?&quot;,
+  &quot;mimeType&quot;: &quot;string?&quot;,
+  &quot;width&quot;: &quot;number?&quot;,
+  &quot;height&quot;: &quot;number?&quot;,
+  &quot;duration&quot;: &quot;number?&quot;,
+  &quot;saved&quot;: &quot;boolean?&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.move files.storage 自動実行 ios ipados macos android">
+  <summary><code>files.move</code><span>files.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string?&quot;,
+  &quot;size&quot;: &quot;number?&quot;,
+  &quot;mimeType&quot;: &quot;string?&quot;,
+  &quot;width&quot;: &quot;number?&quot;,
+  &quot;height&quot;: &quot;number?&quot;,
+  &quot;duration&quot;: &quot;number?&quot;,
+  &quot;saved&quot;: &quot;boolean?&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.read files.storage 自動実行 ios ipados macos android">
+  <summary><code>files.read</code><span>files.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string?&quot;,
+  &quot;size&quot;: &quot;number?&quot;,
+  &quot;mimeType&quot;: &quot;string?&quot;,
+  &quot;width&quot;: &quot;number?&quot;,
+  &quot;height&quot;: &quot;number?&quot;,
+  &quot;duration&quot;: &quot;number?&quot;,
+  &quot;saved&quot;: &quot;boolean?&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.selection.info files.selection.read 自動実行 ios ipados macos android">
+  <summary><code>files.selection.info</code><span>files.selection.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.selection.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;size&quot;: &quot;number&quot;,
+  &quot;mimeType&quot;: &quot;string&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.selection.pick files.user + files.selection.read ユーザー操作 ios ipados macos android">
+  <summary><code>files.selection.pick</code><span>files.user + files.selection.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.user + files.selection.read</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;kind&quot;: &quot;any|image|video|audio|document&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;size&quot;: &quot;number&quot;,
+  &quot;mimeType&quot;: &quot;string&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.selection.preview files.user ユーザー操作 ios ipados macos android">
+  <summary><code>files.selection.preview</code><span>files.user</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.user</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;size&quot;: &quot;number&quot;,
+  &quot;mimeType&quot;: &quot;string&quot;,
+  &quot;data&quot;: &quot;base64 string|null&quot;,
+  &quot;done&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.selection.read files.selection.read 自動実行 ios ipados macos android">
+  <summary><code>files.selection.read</code><span>files.selection.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.selection.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;offset&quot;: &quot;number&quot;,
+  &quot;maxBytes&quot;: &quot;number, up to 49152&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;data&quot;: &quot;base64 string&quot;,
+  &quot;offset&quot;: &quot;number&quot;,
+  &quot;totalSize&quot;: &quot;number&quot;,
+  &quot;done&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.write files.storage 自動実行 ios ipados macos android">
+  <summary><code>files.write</code><span>files.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string?&quot;,
+  &quot;size&quot;: &quot;number?&quot;,
+  &quot;mimeType&quot;: &quot;string?&quot;,
+  &quot;width&quot;: &quot;number?&quot;,
+  &quot;height&quot;: &quot;number?&quot;,
+  &quot;duration&quot;: &quot;number?&quot;,
+  &quot;saved&quot;: &quot;boolean?&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="files.writescanneddocument  自動実行 ios ipados macos android">
+  <summary><code>files.writeScannedDocument</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;data&quot;: &quot;base64 PDF&quot;,
+  &quot;pageCount&quot;: &quot;number&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;size&quot;: &quot;number&quot;,
+  &quot;mimeType&quot;: &quot;application/pdf&quot;,
+  &quot;pageCount&quot;: &quot;number&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="haptics.feedback  自動実行 ios ipados macos android">
+  <summary><code>haptics.feedback</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;style&quot;: &quot;string?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;performed&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="host.navigate  自動実行 ios ipados macos android">
+  <summary><code>host.navigate</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;kind&quot;: &quot;page|service|cameras&quot;,
+  &quot;value&quot;: &quot;string&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;opened&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="host.registeraction host.navigate 自動実行 ios ipados macos android">
+  <summary><code>host.registerAction</code><span>host.navigate</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>host.navigate</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;registered&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="host.registershortcut host.navigate 自動実行 ios ipados macos android">
+  <summary><code>host.registerShortcut</code><span>host.navigate</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>host.navigate</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;registered&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="image.process files.storage + files.selection.read ユーザー操作 ios ipados macos android">
+  <summary><code>image.process</code><span>files.storage + files.selection.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.storage + files.selection.read</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;action&quot;: &quot;string&quot;,
+  &quot;options&quot;: &quot;JSON object?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string?&quot;,
+  &quot;size&quot;: &quot;number?&quot;,
+  &quot;mimeType&quot;: &quot;string?&quot;,
+  &quot;width&quot;: &quot;number?&quot;,
+  &quot;height&quot;: &quot;number?&quot;,
+  &quot;duration&quot;: &quot;number?&quot;,
+  &quot;saved&quot;: &quot;boolean?&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="keyboard.dismiss  ユーザー操作 ios ipados macos android">
+  <summary><code>keyboard.dismiss</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;accepted&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="keyboard.focus  ユーザー操作 ios ipados macos android">
+  <summary><code>keyboard.focus</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;accepted&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="location.current location.use ユーザー操作 ios ipados android">
+  <summary><code>location.current</code><span>location.use</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>location.use</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;accuracy&quot;: &quot;coarse|fine&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;latitude&quot;: &quot;number&quot;,
+  &quot;longitude&quot;: &quot;number&quot;,
+  &quot;accuracy&quot;: &quot;number&quot;,
+  &quot;altitude&quot;: &quot;number?&quot;,
+  &quot;timestamp&quot;: &quot;number&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="map.directions  自動実行 ios ipados macos android">
+  <summary><code>map.directions</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;latitude&quot;: &quot;number&quot;,
+  &quot;longitude&quot;: &quot;number&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;mode&quot;: &quot;walking|driving|transit&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;opened&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="media.exportpdf files.storage ユーザー操作 ios ipados macos android">
+  <summary><code>media.exportPDF</code><span>files.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.storage</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;size&quot;: &quot;number&quot;,
+  &quot;mimeType&quot;: &quot;string&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="media.generate files.storage ユーザー操作 ios ipados macos android">
+  <summary><code>media.generate</code><span>files.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.storage</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;size&quot;: &quot;number&quot;,
+  &quot;mimeType&quot;: &quot;string&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="media.info files.selection.read ユーザー操作 ios ipados macos android">
+  <summary><code>media.info</code><span>files.selection.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.selection.read</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;kind&quot;: &quot;image|video|audio&quot;,
+  &quot;action&quot;: &quot;play|pause|stop|duration|position&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;mimeType&quot;: &quot;string&quot;,
+  &quot;width&quot;: &quot;number?&quot;,
+  &quot;height&quot;: &quot;number?&quot;,
+  &quot;duration&quot;: &quot;number?&quot;,
+  &quot;position&quot;: &quot;number?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="media.playback files.selection.read ユーザー操作 ios ipados macos android">
+  <summary><code>media.playback</code><span>files.selection.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.selection.read</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;kind&quot;: &quot;image|video|audio&quot;,
+  &quot;action&quot;: &quot;play|pause|stop|duration|position&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;mimeType&quot;: &quot;string&quot;,
+  &quot;width&quot;: &quot;number?&quot;,
+  &quot;height&quot;: &quot;number?&quot;,
+  &quot;duration&quot;: &quot;number?&quot;,
+  &quot;position&quot;: &quot;number?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="network.downloadfile network.fetch + files.storage ユーザー操作 ios ipados macos android">
+  <summary><code>network.downloadFile</code><span>network.fetch + files.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>network.fetch + files.storage</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;connected&quot;: &quot;boolean?&quot;,
+  &quot;transport&quot;: &quot;string?&quot;,
+  &quot;response&quot;: &quot;NetworkResponse?&quot;,
+  &quot;id&quot;: &quot;string?&quot;,
+  &quot;loadedBytes&quot;: &quot;number?&quot;,
+  &quot;totalBytes&quot;: &quot;number|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="network.fetch network.fetch ユーザー操作 ios ipados macos android">
+  <summary><code>network.fetch</code><span>network.fetch</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>network.fetch</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;connected&quot;: &quot;boolean?&quot;,
+  &quot;transport&quot;: &quot;string?&quot;,
+  &quot;response&quot;: &quot;NetworkResponse?&quot;,
+  &quot;id&quot;: &quot;string?&quot;,
+  &quot;loadedBytes&quot;: &quot;number?&quot;,
+  &quot;totalBytes&quot;: &quot;number|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="network.status network.status 自動実行 ios ipados macos android">
+  <summary><code>network.status</code><span>network.status</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>network.status</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;connected&quot;: &quot;boolean&quot;,
+  &quot;transport&quot;: &quot;wifi|cellular|ethernet|other|none&quot;,
+  &quot;metered&quot;: &quot;boolean|null&quot;,
+  &quot;internetValidated&quot;: &quot;boolean|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="network.unwatch network.status 自動実行 ios ipados macos android">
+  <summary><code>network.unwatch</code><span>network.status</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>network.status</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;connected&quot;: &quot;boolean?&quot;,
+  &quot;transport&quot;: &quot;string?&quot;,
+  &quot;response&quot;: &quot;NetworkResponse?&quot;,
+  &quot;id&quot;: &quot;string?&quot;,
+  &quot;loadedBytes&quot;: &quot;number?&quot;,
+  &quot;totalBytes&quot;: &quot;number|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="network.uploadfile network.fetch + files.storage ユーザー操作 ios ipados macos android">
+  <summary><code>network.uploadFile</code><span>network.fetch + files.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>network.fetch + files.storage</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;connected&quot;: &quot;boolean?&quot;,
+  &quot;transport&quot;: &quot;string?&quot;,
+  &quot;response&quot;: &quot;NetworkResponse?&quot;,
+  &quot;id&quot;: &quot;string?&quot;,
+  &quot;loadedBytes&quot;: &quot;number?&quot;,
+  &quot;totalBytes&quot;: &quot;number|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="network.watch network.status 自動実行 ios ipados macos android">
+  <summary><code>network.watch</code><span>network.status</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>network.status</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;connected&quot;: &quot;boolean?&quot;,
+  &quot;transport&quot;: &quot;string?&quot;,
+  &quot;response&quot;: &quot;NetworkResponse?&quot;,
+  &quot;id&quot;: &quot;string?&quot;,
+  &quot;loadedBytes&quot;: &quot;number?&quot;,
+  &quot;totalBytes&quot;: &quot;number|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="network.websocket.close network.fetch ユーザー操作 ios ipados macos android">
+  <summary><code>network.websocket.close</code><span>network.fetch</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>network.fetch</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;connected&quot;: &quot;boolean?&quot;,
+  &quot;transport&quot;: &quot;string?&quot;,
+  &quot;response&quot;: &quot;NetworkResponse?&quot;,
+  &quot;id&quot;: &quot;string?&quot;,
+  &quot;loadedBytes&quot;: &quot;number?&quot;,
+  &quot;totalBytes&quot;: &quot;number|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="network.websocket.connect network.fetch ユーザー操作 ios ipados macos android">
+  <summary><code>network.websocket.connect</code><span>network.fetch</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>network.fetch</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;connected&quot;: &quot;boolean?&quot;,
+  &quot;transport&quot;: &quot;string?&quot;,
+  &quot;response&quot;: &quot;NetworkResponse?&quot;,
+  &quot;id&quot;: &quot;string?&quot;,
+  &quot;loadedBytes&quot;: &quot;number?&quot;,
+  &quot;totalBytes&quot;: &quot;number|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="network.websocket.send network.fetch ユーザー操作 ios ipados macos android">
+  <summary><code>network.websocket.send</code><span>network.fetch</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>network.fetch</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;connected&quot;: &quot;boolean?&quot;,
+  &quot;transport&quot;: &quot;string?&quot;,
+  &quot;response&quot;: &quot;NetworkResponse?&quot;,
+  &quot;id&quot;: &quot;string?&quot;,
+  &quot;loadedBytes&quot;: &quot;number?&quot;,
+  &quot;totalBytes&quot;: &quot;number|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="notification.cancel notifications.schedule ユーザー操作 ios ipados macos android">
+  <summary><code>notification.cancel</code><span>notifications.schedule</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>notifications.schedule</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;identifier&quot;: &quot;string?&quot;,
+  &quot;scheduled&quot;: &quot;boolean?&quot;,
+  &quot;items&quot;: &quot;ScheduledNotification[]?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="notification.cancelall notifications.schedule ユーザー操作 ios ipados macos android">
+  <summary><code>notification.cancelAll</code><span>notifications.schedule</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>notifications.schedule</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;identifier&quot;: &quot;string?&quot;,
+  &quot;scheduled&quot;: &quot;boolean?&quot;,
+  &quot;items&quot;: &quot;ScheduledNotification[]?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="notification.listscheduled notifications.schedule 自動実行 ios ipados macos android">
+  <summary><code>notification.listScheduled</code><span>notifications.schedule</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>notifications.schedule</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;identifier&quot;: &quot;string?&quot;,
+  &quot;scheduled&quot;: &quot;boolean?&quot;,
+  &quot;items&quot;: &quot;ScheduledNotification[]?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="notification.schedule notifications.schedule ユーザー操作 ios ipados macos android">
+  <summary><code>notification.schedule</code><span>notifications.schedule</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>notifications.schedule</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;identifier&quot;: &quot;string&quot;,
+  &quot;title&quot;: &quot;string&quot;,
+  &quot;body&quot;: &quot;string&quot;,
+  &quot;date&quot;: &quot;ISO datetime&quot;,
+  &quot;repeat&quot;: &quot;none|daily|weekly&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;identifier&quot;: &quot;string?&quot;,
+  &quot;scheduled&quot;: &quot;boolean?&quot;,
+  &quot;items&quot;: &quot;ScheduledNotification[]?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="permissions.opensettings  自動実行 ios ipados macos android">
+  <summary><code>permissions.openSettings</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;opened&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="permissions.request the requested permission ユーザー操作 ios ipados macos android">
+  <summary><code>permissions.request</code><span>the requested permission</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>the requested permission</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;permission&quot;: &quot;string&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;status&quot;: &quot;granted|denied|prompt|unsupported&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="permissions.status  自動実行 ios ipados macos android">
+  <summary><code>permissions.status</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;permission&quot;: &quot;string&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;status&quot;: &quot;granted|denied|prompt|undeclared|unsupported&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="photos.save photos.user + files.selection.read ユーザー操作 ios ipados macos android">
+  <summary><code>photos.save</code><span>photos.user + files.selection.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>photos.user + files.selection.read</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;saved&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="push.sendtocurrentuser  自動実行 ios ipados macos android">
+  <summary><code>push.sendToCurrentUser</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;title&quot;: &quot;string&quot;,
+  &quot;body&quot;: &quot;string&quot;,
+  &quot;data&quot;: &quot;JSON object?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;sent&quot;: &quot;boolean&quot;,
+  &quot;deviceCount&quot;: &quot;number&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="scanner.document camera.use + files.storage ユーザー操作 ios ipados android">
+  <summary><code>scanner.document</code><span>camera.use + files.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>camera.use + files.storage</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;name&quot;: &quot;PDF filename&quot;,
+  &quot;maxPages&quot;: &quot;1-50&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;pageCount&quot;: &quot;number&quot;,
+  &quot;size&quot;: &quot;number&quot;,
+  &quot;mimeType&quot;: &quot;application/pdf&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="search.registeritems extensions.read 自動実行 ios ipados macos android">
+  <summary><code>search.registerItems</code><span>extensions.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>extensions.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;indexed&quot;: &quot;number&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="search.removeitems extensions.read 自動実行 ios ipados macos android">
+  <summary><code>search.removeItems</code><span>extensions.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>extensions.read</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;removed&quot;: &quot;number&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="securestorage.delete  自動実行 ios ipados macos android">
+  <summary><code>secureStorage.delete</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;saved&quot;: &quot;boolean&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="securestorage.get  自動実行 ios ipados macos android">
+  <summary><code>secureStorage.get</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;value&quot;: &quot;string for set&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;string|null&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="securestorage.set  自動実行 ios ipados macos android">
+  <summary><code>secureStorage.set</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;saved&quot;: &quot;boolean&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="sensors.read sensors.motion ユーザー操作 ios ipados macos android">
+  <summary><code>sensors.read</code><span>sensors.motion</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>sensors.motion</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;kind&quot;: &quot;accelerometer|gyroscope|magnetometer|orientation&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;kind&quot;: &quot;string&quot;,
+  &quot;x&quot;: &quot;number?&quot;,
+  &quot;y&quot;: &quot;number?&quot;,
+  &quot;z&quot;: &quot;number?&quot;,
+  &quot;roll&quot;: &quot;number?&quot;,
+  &quot;pitch&quot;: &quot;number?&quot;,
+  &quot;yaw&quot;: &quot;number?&quot;,
+  &quot;timestamp&quot;: &quot;number&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.collaboration  自動実行 ios ipados macos android">
+  <summary><code>server.collaboration</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;action&quot;: &quot;string&quot;,
+  &quot;value&quot;: &quot;JSON value?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;JSON value|null&quot;,
+  &quot;revision&quot;: &quot;number?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.cron  自動実行 ios ipados macos android">
+  <summary><code>server.cron</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;action&quot;: &quot;register|unregister|status&quot;,
+  &quot;schedule&quot;: &quot;string?&quot;,
+  &quot;payload&quot;: &quot;JSON object?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;id&quot;: &quot;string?&quot;,
+  &quot;state&quot;: &quot;registered|stopped|failed|not_found&quot;,
+  &quot;nextRunAt&quot;: &quot;ISO datetime|null&quot;,
+  &quot;lastError&quot;: &quot;string|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.cron.register server.functions ユーザー操作 ios ipados macos android">
+  <summary><code>server.cron.register</code><span>server.functions</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>server.functions</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;name&quot;: &quot;string (A-Za-z, 1-64)&quot;,
+  &quot;input&quot;: &quot;JSON value?&quot;,
+  &quot;intervalSeconds&quot;: &quot;number? (&gt;=900)&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;id&quot;: &quot;string?&quot;,
+  &quot;state&quot;: &quot;registered|stopped|failed|not_found&quot;,
+  &quot;nextRunAt&quot;: &quot;ISO datetime|null&quot;,
+  &quot;lastError&quot;: &quot;string|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.cron.status server.functions 自動実行 ios ipados macos android">
+  <summary><code>server.cron.status</code><span>server.functions</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>server.functions</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;name&quot;: &quot;string (A-Za-z, 1-64)&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;id&quot;: &quot;string?&quot;,
+  &quot;state&quot;: &quot;registered|stopped|failed|not_found&quot;,
+  &quot;nextRunAt&quot;: &quot;ISO datetime|null&quot;,
+  &quot;lastError&quot;: &quot;string|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.cron.unregister server.functions ユーザー操作 ios ipados macos android">
+  <summary><code>server.cron.unregister</code><span>server.functions</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>server.functions</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;name&quot;: &quot;string (A-Za-z, 1-64)&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;id&quot;: &quot;string?&quot;,
+  &quot;state&quot;: &quot;registered|stopped|failed|not_found&quot;,
+  &quot;nextRunAt&quot;: &quot;ISO datetime|null&quot;,
+  &quot;lastError&quot;: &quot;string|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.data  自動実行 ios ipados macos android">
+  <summary><code>server.data</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;action&quot;: &quot;string&quot;,
+  &quot;value&quot;: &quot;JSON value?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;JSON value|null&quot;,
+  &quot;revision&quot;: &quot;number?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.db cloud.storage 自動実行 ios ipados macos android">
+  <summary><code>server.db</code><span>cloud.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>cloud.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;action&quot;: &quot;'insert'|'query'|'update'|'delete'|'transaction'&quot;,
+  &quot;operations&quot;: &quot;ServerDbAction[]? (transaction only)&quot;,
+  &quot;table&quot;: &quot;string (A-Za-z, 1-64)&quot;,
+  &quot;id&quot;: &quot;string (A-Za-z0-9_.-, 1-128)&quot;,
+  &quot;value&quot;: &quot;JSON object (max 16 KiB)&quot;,
+  &quot;filters&quot;: &quot;ServerFilter[]? (query only)&quot;,
+  &quot;limit&quot;: &quot;number? (1-100)&quot;,
+  &quot;cursor&quot;: &quot;string? (query only)&quot;,
+  &quot;expectedRevision&quot;: &quot;number? (update/delete)&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;id&quot;: &quot;string?&quot;,
+  &quot;value&quot;: &quot;JSON object?&quot;,
+  &quot;revision&quot;: &quot;number?&quot;,
+  &quot;rows&quot;: &quot;ServerRecord[]?&quot;,
+  &quot;nextCursor&quot;: &quot;string|null&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.db.delete cloud.storage 自動実行 ios ipados macos android">
+  <summary><code>server.db.delete</code><span>cloud.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>cloud.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;table&quot;: &quot;string&quot;,
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;expectedRevision&quot;: &quot;number &gt;= 1&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;deleted&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.db.insert cloud.storage 自動実行 ios ipados macos android">
+  <summary><code>server.db.insert</code><span>cloud.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>cloud.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;table&quot;: &quot;string (A-Za-z, 1-64)&quot;,
+  &quot;id&quot;: &quot;string (A-Za-z0-9_.-, 1-128)&quot;,
+  &quot;value&quot;: &quot;JSON object (max 16 KiB)&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;value&quot;: &quot;JSON object&quot;,
+  &quot;revision&quot;: &quot;number&quot;,
+  &quot;updatedAt&quot;: &quot;ISO datetime&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.db.query cloud.storage 自動実行 ios ipados macos android">
+  <summary><code>server.db.query</code><span>cloud.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>cloud.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;table&quot;: &quot;string&quot;,
+  &quot;filters&quot;: &quot;ServerFilter[]?&quot;,
+  &quot;limit&quot;: &quot;number? (1-100)&quot;,
+  &quot;cursor&quot;: &quot;string?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;rows&quot;: &quot;ServerRecord[]&quot;,
+  &quot;nextCursor&quot;: &quot;string|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.db.transaction cloud.storage 自動実行 ios ipados macos android">
+  <summary><code>server.db.transaction</code><span>cloud.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>cloud.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;operations&quot;: &quot;ServerDbAction[] (1-32)&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;results&quot;: &quot;ServerDbResult[]&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.db.update cloud.storage 自動実行 ios ipados macos android">
+  <summary><code>server.db.update</code><span>cloud.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>cloud.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;table&quot;: &quot;string&quot;,
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;value&quot;: &quot;JSON object&quot;,
+  &quot;expectedRevision&quot;: &quot;number &gt;= 1&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;id&quot;: &quot;string&quot;,
+  &quot;value&quot;: &quot;JSON object&quot;,
+  &quot;revision&quot;: &quot;number&quot;,
+  &quot;updatedAt&quot;: &quot;ISO datetime&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.files server.functions or cloud.storage 自動実行 ios ipados macos android">
+  <summary><code>server.files</code><span>server.functions or cloud.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>server.functions or cloud.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>&quot;operation-specific JSON; see review-approved function schema&quot;</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;key&quot;: &quot;string&quot;,
+  &quot;name&quot;: &quot;string&quot;,
+  &quot;size&quot;: &quot;number?&quot;,
+  &quot;mimeType&quot;: &quot;string?&quot;,
+  &quot;data&quot;: &quot;base64 string?&quot;,
+  &quot;deleted&quot;: &quot;boolean?&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.function server.functions 自動実行 ios ipados macos android">
+  <summary><code>server.function</code><span>server.functions</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>server.functions</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;name&quot;: &quot;string (A-Za-z, 1-64)&quot;,
+  &quot;input&quot;: &quot;JSON value?&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;JSON value&quot;,
+  &quot;executionMs&quot;: &quot;number&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.kv.delete cloud.storage 自動実行 ios ipados macos android">
+  <summary><code>server.kv.delete</code><span>cloud.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>cloud.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string (A-Za-z, 1-90)&quot;,
+  &quot;expectedRevision&quot;: &quot;number &gt;= 0&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;deleted&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.kv.get cloud.storage 自動実行 ios ipados macos android">
+  <summary><code>server.kv.get</code><span>cloud.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>cloud.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string (A-Za-z, 1-90)&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;value&quot;: &quot;JSON value|null&quot;,
+  &quot;revision&quot;: &quot;number&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="server.kv.set cloud.storage 自動実行 ios ipados macos android">
+  <summary><code>server.kv.set</code><span>cloud.storage</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>cloud.storage</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;string (A-Za-z, 1-90)&quot;,
+  &quot;value&quot;: &quot;JSON value? (set only)&quot;,
+  &quot;expectedRevision&quot;: &quot;number &gt;= 0 (set/delete)&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;revision&quot;: &quot;number&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="share.file files.user + files.selection.read ユーザー操作 ios ipados macos android">
+  <summary><code>share.file</code><span>files.user + files.selection.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.user + files.selection.read</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;accepted&quot;: &quot;boolean&quot;,
+  &quot;value&quot;: &quot;string|boolean|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="share.image files.user + files.selection.read ユーザー操作 ios ipados macos android">
+  <summary><code>share.image</code><span>files.user + files.selection.read</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>files.user + files.selection.read</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;accepted&quot;: &quot;boolean&quot;,
+  &quot;value&quot;: &quot;string|boolean|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="share.present  自動実行 ios ipados macos android">
+  <summary><code>share.present</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;items&quot;: &quot;Array&lt;{text?:string,url?:string}&gt;&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;presented&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="storage.clear  自動実行 ios ipados macos android">
+  <summary><code>storage.clear</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>&quot;null&quot;</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="storage.compareandset  自動実行 ios ipados macos android">
+  <summary><code>storage.compareAndSet</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;1-100 chars: [A-Za-z][A-Za-z0-9_.-]*&quot;,
+  &quot;expected&quot;: &quot;JSON value&quot;,
+  &quot;value&quot;: &quot;JSON value&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>&quot;boolean&quot;</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="storage.get  自動実行 ios ipados macos android">
+  <summary><code>storage.get</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;1-100 chars: [A-Za-z][A-Za-z0-9_.-]*&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>&quot;JSON value|null&quot;</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="storage.has  自動実行 ios ipados macos android">
+  <summary><code>storage.has</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;1-100 chars: [A-Za-z][A-Za-z0-9_.-]*&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>&quot;boolean&quot;</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="storage.keys  自動実行 ios ipados macos android">
+  <summary><code>storage.keys</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>&quot;string[]&quot;</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="storage.remove  自動実行 ios ipados macos android">
+  <summary><code>storage.remove</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;1-100 chars: [A-Za-z][A-Za-z0-9_.-]*&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>&quot;null&quot;</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="storage.set  自動実行 ios ipados macos android">
+  <summary><code>storage.set</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{
+  &quot;key&quot;: &quot;1-100 chars: [A-Za-z][A-Za-z0-9_.-]*&quot;,
+  &quot;value&quot;: &quot;JSON value&quot;
+}</code></pre>
+    <h3>戻り値</h3><pre><code>&quot;null&quot;</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="ui.dialog  ユーザー操作 ios ipados macos android">
+  <summary><code>ui.dialog</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>必要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;accepted&quot;: &quot;boolean&quot;,
+  &quot;value&quot;: &quot;string|boolean|null&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="widget.define  自動実行 ios ipados macos android">
+  <summary><code>widget.define</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;registered&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details>
+<details class="operation" data-search="widget.reload  自動実行 ios ipados macos android">
+  <summary><code>widget.reload</code><span>権限不要</span></summary>
+  <div class="operation-body">
+    <dl><dt>権限</dt><dd>不要</dd><dt>ユーザー操作</dt><dd>不要</dd><dt>対応環境</dt><dd>iOS、iPadOS、macOS、Android</dd></dl>
+    <h3>引数</h3><pre><code>{}</code></pre>
+    <h3>戻り値</h3><pre><code>{
+  &quot;reloaded&quot;: &quot;boolean&quot;
+}</code></pre>
+  </div>
+</details></div>
+</section>
+<!-- GENERATED API OPERATIONS END -->
     </main>
     <aside class="toc-right"><strong>次に読む</strong><a href="guide.html">開発ガイド</a><a href="#permissions">権限と安全性</a><a href="https://developer.cithub.app/">開発者コンソール</a></aside>
   </div>

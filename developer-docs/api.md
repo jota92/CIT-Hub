@@ -1,46 +1,38 @@
 # CIT Hub Web App API
 
 > CIT Hub拡張機能の画面はローカルHTML Web Appで作成します。
-> 全APIのJSON形式は [`api-reference.json`](api-reference.json) を参照してください。
+> 拡張機能本体はHTML Web Appとして提出します。APIリファレンスの機械可読データ形式は、提出ファイル形式とは別の開発者向け資料です。
 
-## 1. manifest
+## APIでできること
 
-必須の形は次のとおりです。
+APIは、隔離されたHTML Web AppからCIT Hubの本人データと端末機能を安全に使うための入口です。時間割、課題、ToDo、授業メモを使う学生生活支援、カメラ・写真・ファイル・音声・センサーを使う記録ツール、通知・共有・ブラウザ連携を使う日常ツールを作れます。
 
-```json
-{
-  "schemaVersion": 2,
-  "name": "Study timer",
-  "version": "1.0.0",
-  "description": "A local study timer.",
-  "permissions": ["timetable.read"],
-  "ui": { "mode": "web" },
-  "content": [],
-  "webApp": {
-    "entry": "index.html",
-    "entrypoint": "index.html",
-    "files": { "index.html": "<!doctype html>..." },
-    "contentHash": "sha256-..."
+データは自動でHTMLへ渡されません。Web Appが`window.CITHub.call(operation, args)`で必要な操作を呼び出すと、ホストが権限・対応環境・ユーザー操作の要否を検査し、成功した本人の値をPromiseの戻り値として返します。受け取った値はWeb AppのJavaScript内だけで扱い、DOM、Canvas、SVGなどで画面へ表示します。パスワード、ワンタイムコード、Cookie、セッショントークン、他ユーザー情報、管理者情報は取得できません。
+
+```js
+async function loadToday() {
+  try {
+    const result = await window.CITHub.call('cit.timetable.today', {});
+    renderTimetable(result);
+  } catch (error) {
+    showError(error.message || '時間割を読み込めませんでした。');
   }
+}
+
+async function saveDraft(draft) {
+  await window.CITHub.call('storage.set', {
+    key: 'my-extension.draft', value: draft
+  });
 }
 ```
 
-`content`は空配列にし、`ui.mode`を`web`にします。`webApp.files.index.html`がエントリーポイントです。
+利用者が作った内容を次回も残す場合は、開始時に`storage.get`で復元し、追加・編集・削除のたびに`storage.set`で保存します。ブラウザの`localStorage`、Cookie、IndexedDBは利用できません。すべての操作の引数・戻り値・権限・対応環境は、[操作一覧](api.html#operations)と`api-reference.json`で確認してください。
 
-## 2. 作成とビルド
+## 1. HTMLの作成と提出
 
-HTMLにCSSとJavaScriptをインラインで記載し、次のコマンドでJSONを生成します。
+HTMLにCSSとJavaScriptを記載し、CIT Hubアプリの「拡張機能をアップロード」からHTMLファイルを選択するか、HTML本文を貼り付けてください。アプリ内で名前、バージョン、説明、権限を設定して下書きを保存し、本人用プレビューで確認してから審査へ提出します。HTMLは300KB以内です。
 
-```sh
-npm install
-npm run build:web -- examples/web-app-study-timer.html \
-  --metadata examples/web-app-study-timer.json \
-  --out dist/study-timer.json
-```
-
-ビルダーは`schemaVersion: 2`、`ui.mode: "web"`、`content: []`、SHA-256済みの`webApp.files`を生成します。個別ファイルは64個以内、1ファイル512KiB以内、合計6MiB以内です。`index.html`がエントリーポイントです。
-
-## 3. HTMLの安全境界
+## 2. HTMLの安全境界
 
 ローカルWebViewで実行される未信頼コードとして検査されます。次は禁止です。
 
@@ -52,18 +44,16 @@ npm run build:web -- examples/web-app-study-timer.html \
 
 画面は標準DOM、CSS、SVG、Canvas、Web Animationsで作成できます。Claude生成では、セマンティックHTML、ライト/ダーク対応、レスポンシブ配置、アクセシビリティ、`prefers-reduced-motion`を必須とします。
 
-## 4. CIT Hubブリッジ
+## 3. CIT Hubブリッジ
 
-全APIの引数、戻り値、権限、ユーザー操作、対応OSは [`api-reference.json`](api-reference.json) に機械可読形式で掲載しています。現行リファレンスには、端末機能・本人データ・保存・共有・通知・ネットワーク・サーバー機能を含む241操作を個別のoperationとして収録しています。成功時は値を返し、失敗時は `{code, message}` を持つエラーとして拒否されます。
+全APIの引数、戻り値、権限、ユーザー操作、対応OSは [操作一覧](api.html#operations) と [`api-reference.json`](api-reference.json) に掲載しています。現行リファレンスには、現在の各プラットフォームのWeb Appブリッジが実際に受け付ける136操作だけを個別のoperationとして収録しています。成功時は値を返し、失敗時は `{code, message}` を持つエラーとして拒否されます。
 
 ### 全機能カタログ
 
 `api-reference.json`は概要だけの一覧ではありません。`operations`の各要素に、HTMLから渡すoperation名、宣言する権限、ユーザー操作の要否、対応OS、引数と戻り値の契約を収録しています。複数の操作を同じ権限で使う場合も、`name`は個別のoperation名です。`server.*`、`files.*`、`network.*`、`cit.*`のような操作も同じ`window.CITHub.call()`から呼び出します。
 
 ```js
-const result = await window.CITHub.call('cit.bus.next', {
-  from: '津田沼', to: '新習志野', at: new Date().toISOString()
-});
+const result = await window.CITHub.call('cit.timetable.today', {});
 
 const file = await window.CITHub.call('files.selection.pick', {
   kind: 'image'
@@ -96,9 +86,7 @@ const stop = window.CITHub.on('resume', () => refresh());
 | `cit.assignments.list` / `pending` / `overdue` / `dueSoon` | `assignments.read` | 課題状況 |
 | `cit.todo.list` | `todos.read` | ToDo |
 | `cit.courseNotes.list` / `get` | `courseNotes.read` | 授業メモ |
-| `cit.calendar.events` / `holidays` | `calendar.read` | 学年暦 |
-| `cit.bus.next` / `timetable` | `bus.read` | バスダイヤ |
-| `cit.cafeteria.menu` / `hours` | `cafeteria.read` | 食堂情報 |
+| `cit.calendar.weekNumber` | `calendar.read` | 学年情報 |
 
 ### 端末機能
 
@@ -153,8 +141,11 @@ const stop = window.CITHub.on('resume', () => refresh());
 |---|---|---|
 | `server.function` | `server.functions` | 審査済み関数の限定実行 |
 | `server.cron.register` / `unregister` / `status` | `server.functions` | サーバー上のベストエフォート定期処理 |
-| `server.files.*` | `cloud.storage` | ユーザー・拡張機能単位の暗号化ファイル |
-| `server.db.*` / `server.kv.*` | `cloud.storage` | ユーザー単位のサーバー保存 |
+| `server.files` | `cloud.storage` | `action: list/get/put/delete`で扱うユーザー・拡張機能単位の暗号化ファイル |
+| `server.db.insert/query/update/delete/transaction` | `cloud.storage` | 拡張機能ごとの暗号化レコード保存。テーブル名は拡張機能内で分離 |
+| `server.kv.get/set/delete` | `cloud.storage` | 拡張機能ごとの暗号化キー・バリュー保存。キーは1〜90文字 |
+
+`server.db.insert`は`{table, id, value}`、`query`は`{table, filters?, limit?, cursor?}`、`update`は`{table, id, value, expectedRevision}`、`delete`は`{table, id, expectedRevision}`、`transaction`は`{operations}`を渡します。`value`はJSONオブジェクトで、1レコード16KiB以内です。更新・削除は返された`revision`を`expectedRevision`として渡します。`server.kv`は`{key, value?, expectedRevision?}`を渡し、`get`は`{value, revision}`、`set`は`{revision}`、`delete`は`{deleted}`を返します。これらの操作はアプリ内で`server-data`/`cloud-user`へ安全に変換され、iOS・iPadOS・macOS・AndroidのWeb Appから同じ名前で利用できます。
 
 サーバー関数は端末上で実行されず、ユーザーのパスワード、OTP、Cookie、セッショントークンは渡されません。管理者データや他ユーザーのデータは取得できません。
 
