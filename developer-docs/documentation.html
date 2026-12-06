@@ -34,11 +34,11 @@
       <p class="doc-kicker">開発者ドキュメント <span>/</span> はじめに</p>
       <h1>自分のアイデアを、<br>キャンパスの道具に。</h1>
       <p class="lead">CIT Hubの拡張機能はHTML・CSS・JavaScriptで開発できます。アプリの本人データと端末機能を、権限と安全境界を守りながら組み合わせ、審査前に自分のアプリで試せます。</p>
-      <div class="callout"><strong>現在のAPI</strong><br>開発者コンソール・SDK・拡張機能サーバーはHost API v80に対応しています。個別APIの対応OS、権限、利用条件はAPIリファレンスをご確認ください。</div>
+      <div class="callout"><strong>開発はアプリ内で完結</strong><br>開発者アカウントはCIT Hubアカウントに紐付きます。拡張機能の作成・編集・プロフィール変更・審査提出はCIT Hubアプリ内で行います。このサイトではHTML Web App APIと審査要件を確認できます。</div>
       <div class="doc-actions">
         <a class="doc-button primary" href="guide.html">開発を始める</a>
         <a class="doc-button" href="api.html">APIリファレンスを見る</a>
-        <a class="doc-button quiet" href="assets/cithub-extension-kit.zip?v=80.0" download>SDKをダウンロード <span>v0.80.0</span></a>
+        <a class="doc-button quiet" href="assets/cithub-extension-kit.zip?v=2.3.0" download>任意のHTMLサンプルをダウンロード</a>
       </div>
       <div class="meta"><span><strong>方式</strong> HTML / CSS / JavaScript</span><span><strong>実行環境</strong> ローカルWebView</span><span><strong>画面</strong> HTML Web App</span><span><strong>対応</strong> iOS・iPadOS・macOS・Android</span></div>
 
@@ -46,9 +46,9 @@
         <h2>開発の流れ</h2>
         <p>コードを書いてから公開されるまで、開発版は本人のアプリ内で試せます。公開版は審査で承認されたバージョンだけが利用者に配布されます。</p>
         <ol class="step-list">
-          <li><span class="step-number">01</span><div><strong>SDKを準備する</strong><p>開発キットを展開し、Node.js 22以降の環境を用意します。</p></div></li>
+          <li><span class="step-number">01</span><div><strong>HTMLを用意する</strong><p>専用SDKやビルド環境は不要です。CSS・JavaScriptを含むHTMLを用意します。</p></div></li>
           <li><span class="step-number">02</span><div><strong>HTML Web Appで機能を作る</strong><p>UI、状態、イベント、本人データAPIを組み合わせます。必要な権限だけを宣言します。</p></div></li>
-          <li><span class="step-number">03</span><div><strong>自分のCIT Hubで確認する</strong><p>生成した拡張機能を開発者コンソールへアップロードし、自分のアプリ内で動作を確認します。</p></div></li>
+          <li><span class="step-number">03</span><div><strong>自分のCIT Hubで確認する</strong><p>HTML WebアプリをCIT Hubアプリへ追加し、自分のアプリ内で動作を確認します。</p></div></li>
           <li><span class="step-number">04</span><div><strong>審査へ提出する</strong><p>機能と変更内容を説明して提出します。承認前の開発版は一般公開されません。</p></div></li>
         </ol>
         <p class="doc-actions"><a class="doc-button primary" href="guide.html#start">セットアップと作成手順へ</a><a class="doc-button" href="guide.html#publish">審査・公開の手順へ</a></p>
@@ -71,10 +71,10 @@
 
       <section id="security" data-title="安全性とデータ範囲" data-group="設計">
         <h2>安全性とデータ範囲</h2>
-        <p>拡張機能は独立したローカルWebViewで動き、画面はHTML Web Appとして描画します。外部コードや任意のネイティブコードは実行できません。</p>
+        <p>拡張機能の画面はHTML、CSS、JavaScriptで作るWeb App方式に統一されています。HTML WebアプリをCIT HubのローカルWebView内で実行します。データ取得と端末機能は<code>window.CITHub.call()</code>経由で安全に利用できます。</p>
         <div class="callout"><strong>拡張機能から取得できない情報</strong><br>Portal/Manabaのパスワード、OTP秘密鍵、Cookie、CIT Hubのセッショントークン、他の利用者の個人データにはアクセスできません。本人データも宣言した権限と端末に取得済みの範囲に限ります。</div>
         <ul>
-          <li>外部通信はHTTPSとmanifestで宣言したホストに限定されます。</li>
+          <li>外部通信はHTTPSとアプリ内の権限設定で許可されたホストに限定されます。</li>
           <li>OS権限の要求や写真・ファイルへのアクセスには利用者の操作が必要です。</li>
           <li>拡張機能APIサーバーは提出されたプログラムを実行しません。</li>
           <li>未対応のAPIは公開されず、互換性検査で起動が拒否されます。</li>
@@ -87,13 +87,13 @@
         <div class="doc-intro-grid">
           <a class="doc-intro-card" href="guide.html#test"><span class="card-index">TEST</span><strong>本人用プレビュー</strong><span>開発版を自分のアカウントで確認します。</span><span class="card-arrow" aria-hidden="true">→</span></a>
           <a class="doc-intro-card" href="guide.html#publish"><span class="card-index">REVIEW</span><strong>審査に提出</strong><span>機能の説明と更新内容を添えて申請します。</span><span class="card-arrow" aria-hidden="true">→</span></a>
-          <a class="doc-intro-card" href="https://developer.cithub.app/"><span class="card-index">CONSOLE</span><strong>開発者コンソール</strong><span>アカウントでログインして拡張機能を管理します。</span><span class="card-arrow" aria-hidden="true">→</span></a>
+          <a class="doc-intro-card" href="https://developer.cithub.app/guide.html"><span class="card-index">APP</span><strong>CIT Hubアプリで作成</strong><span>開発者登録から作成、編集、審査提出までアプリ内で行えます。</span><span class="card-arrow" aria-hidden="true">→</span></a>
         </div>
       </section>
-      <p class="callout subtle"><strong>実装状況について</strong><br>本ドキュメントは現行実装の範囲を説明します。計画中の機能やSDK型定義だけのAPIは、利用可能なAPIとして扱いません。各APIの正確な条件は<a href="api.html">APIリファレンス</a>をご確認ください。</p>
+      <p class="callout subtle"><strong>実装状況について</strong><br>本ドキュメントは現行実装の範囲を説明します。計画中の機能は利用可能なAPIとして扱いません。各APIの正確な条件は<a href="api.html">APIリファレンス</a>をご確認ください。</p>
     </main>
     <aside class="toc-right"><strong>このページ</strong><a href="#workflow">開発の流れ</a><a href="#api-map">APIを探す</a><a href="#security">安全性とデータ範囲</a><a href="#release">テストと公開</a><strong class="related-label">関連ページ</strong><a href="guide.html">開発ガイド</a><a href="api.html">APIリファレンス</a></aside>
   </div>
-  <footer class="footer">CIT Hub Developer Documentation · Host API v80 · <a href="guide.html">開発ガイド</a> · <a href="api.html">APIリファレンス</a> · <a href="https://developer.cithub.app/">開発者コンソール</a></footer>
+  <footer class="footer">CIT Hub Developer Documentation · Host API v80 · <a href="guide.html">開発ガイド</a> · <a href="api.html">APIリファレンス</a></footer>
 </body>
 </html>

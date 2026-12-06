@@ -6,35 +6,37 @@
   <meta name="theme-color" content="#ffffff">
   <title>CIT Hub 拡張機能 開発ガイド</title>
   <meta name="description" content="CIT Hub拡張機能をHTML Web Appで作成し、自分のアプリで確認して公開審査へ提出するまでの開発者ガイド。">
-  <link rel="stylesheet" href="assets/api.css?v=20261010-v51">
+  <link rel="stylesheet" href="assets/api.css?v=20261019-v80">
 </head>
 <body>
   <header class="topbar"><a class="wordmark" href="documentation.html">CIT Hub</a><span class="product">Developer Documentation</span><nav class="toplinks" aria-label="グローバルナビゲーション"><a href="documentation.html">ドキュメント</a><a href="guide.html" aria-current="page">開発ガイド</a><a href="api.html">APIリファレンス</a><a href="https://developer.cithub.app/">コンソール</a></nav></header>
-  <details class="mobile-nav"><summary>このページの目次</summary><nav class="navgroup" aria-label="開発の流れ"><a href="#start">始める</a><a href="#build">ビルド</a><a href="#test">アプリで試す</a><a href="#publish">公開申請</a><a href="#security">権限と安全性</a></nav></details>
+      <details class="mobile-nav"><summary>このページの目次</summary><nav class="navgroup" aria-label="開発の流れ"><a href="#start">始める</a><a href="#build">HTMLを用意する</a><a href="#test">アプリで試す</a><a href="#publish">公開申請</a><a href="#security">権限と安全性</a></nav></details>
   <div class="layout">
     <aside class="sidebar">
-      <nav class="navgroup"><h2>開発の流れ</h2><a href="#start">始める</a><a href="#build">ビルド</a><a href="#test">アプリで試す</a><a href="#publish">公開申請</a><a href="#security">権限と安全性</a></nav>
-      <div class="compat"><strong>最新ホスト API: v51</strong><br>対応OSや権限はAPIリファレンスをご確認ください。</div>
+      <nav class="navgroup"><h2>開発の流れ</h2><a href="#start">始める</a><a href="#build">HTMLを用意する</a><a href="#test">アプリで試す</a><a href="#publish">公開申請</a><a href="#security">権限と安全性</a></nav>
+      <div class="compat"><strong>最新ホスト API: v80</strong><br>端末やOSによって使えない操作があります。使う前に <code>capabilities.has</code> で確認し、対応OSと権限はAPIリファレンスで確認してください。</div>
     </aside>
     <main class="content">
       <p class="eyebrow">CIT HUB EXTENSIONS</p>
       <h1>拡張機能の開発</h1>
       <p class="lead">HTML Web App方式で画面と動作を作成し、自分のCIT Hubアプリで検証してから公開審査へ提出できます。</p>
-      <p class="doc-actions"><a class="doc-button primary" href="assets/cithub-extension-kit.zip?v=51" download>開発用SDKをダウンロード <span>v0.51.0</span></a><a class="doc-button" href="api.html">APIリファレンス</a><a class="doc-button quiet" href="api.md" download>Markdown仕様書</a></p>
-      <div class="callout"><strong>接続APIの注意</strong><br>WebSocketはHost API v48で利用できます。WSS・標準ポート443・アプリ内で宣言したホストに限定され、画面を離れると切断されます。使用条件はAPIリファレンスをご確認ください。</div>
+      <p class="doc-actions"><a class="doc-button primary" href="assets/cithub-extension-kit.zip?v=2.3.0" download>任意のHTMLサンプルをダウンロード</a><a class="doc-button" href="api.html">APIリファレンス</a><a class="doc-button quiet" href="api.html#operations">全API操作</a><a class="doc-button quiet" href="api.md" download>Markdown仕様書</a></p>
+      <div class="callout"><strong>匿名イベント集計</strong><br><code>analytics.collect</code>権限を宣言し、ボタン操作から固定イベント名を記録できます。保存・表示されるのは拡張機能単位の日別件数だけで、ユーザーID・端末ID・任意データは扱いません。<a href="api.html#permissions">詳細</a></div>
+      <div class="callout"><strong>接続APIの注意</strong><br>Web Appから外部サービスへ直接接続することはできません。必要な通信は、APIリファレンスに掲載された承認済みのブリッジoperationだけを使い、アプリ内の権限設定で接続先と権限を申請してください。</div>
+      <div class="callout"><strong>画面を作る</strong><br>HTML・CSS・JavaScriptで画面を作り、<code>window.CITHub.call(operation, args)</code>でCIT Hubの機能を呼び出します。</div>
 
-      <section id="start"><h2>1. 開発環境を準備</h2><p>SDK ZIPを展開し、Node.js 22以降が利用できる環境で開きます。SDKにはAPIリファレンスとHTMLサンプルが含まれます。</p><p class="notice">自分で書いたコードのみビルドしてください。開発支援ツールを使う場合も、出所が分からないコードを実行しないでください。</p></section>
+      <section id="start"><h2>1. HTMLを用意する</h2><p>専用SDKやビルド環境は必要ありません。CSSとJavaScriptを含む単一のHTMLファイルを用意し、CIT Hubアプリからそのまま提出できます。任意のサンプル集は画面づくりの参考として利用できます。</p></section>
 
-      <section id="build"><h2>2. HTMLを用意する</h2><p>HTML Webアプリとして作成します。CSSとJavaScriptはHTMLファイル内にすべて記載します。外部ファイルは使わず、CSSとJavaScriptをHTMLへインラインで記載します。</p><p>CIT Hubアプリの「拡張機能をアップロード」からHTMLファイルを選ぶか、HTML本文を貼り付けてください。アプリ内で名前・バージョン・説明・権限を設定して下書きを保存し、本人用プレビューで確認して審査へ提出します。HTMLは300KB以内です。</p><p>Web AppからCIT Hubのデータや機能を使う場合は、HTML内のJavaScriptから <code>window.CITHub.call(operation, args)</code>を呼びます。外部通信、<code>fetch</code>、<code>XMLHttpRequest</code>、iframe、外部リソース、<code>eval</code>、<code>Function</code>、動的importは使えません。詳しいoperationと権限は<a href="api.html#bridge">Web App API</a>を確認してください。</p></section>
+      <section id="build"><h2>2. HTML Webアプリを作る</h2><p>HTML・CSS・JavaScriptで画面や動作を作り、CSSとJavaScriptはHTMLファイル内に記載します。CIT Hubアプリの「拡張機能をアップロード」からHTMLファイルを選ぶか、本文を貼り付けてください。名前・バージョン・説明・権限はアプリ内で設定します。HTMLは300KB以内です。</p><p>Web AppからCIT Hubのデータや機能を使う場合は、HTML内のJavaScriptから <code>window.CITHub.call(operation, args)</code>を呼びます。外部通信、<code>fetch</code>、<code>XMLHttpRequest</code>、iframe、外部リソース、<code>eval</code>、<code>Function</code>、動的importは使えません。詳しいoperationと権限は<a href="api.html#bridge">Web App API</a>を確認してください。</p></section>
 
-      <section id="test"><h2>3. 自分のアプリでテスト</h2><ol><li>CIT Hubの拡張機能タブから設定を開き、開発者アカウントを作成します。</li><li>アプリの「拡張機能をアップロード」からHTMLファイルを選択または貼り付けます。</li><li>同じCIT Hubアカウントでアプリの拡張機能タブを開き、本人用プレビューを実行します。</li></ol><p>開発版の保存データは公開版と分離されます。APIが使えない場合は、ホストバージョン・宣言権限・端末設定を確認してください。</p></section>
+      <section id="test"><h2>3. 自分のアプリでテスト</h2><ol><li>CIT Hubの拡張機能タブから設定を開き、開発者アカウントを作成します。</li><li>CIT Hubアプリ内でHTML Webアプリを追加し、本人用プレビューを実行します。</li><li>アプリ内の「作成した拡張機能の審査状況」から公開審査へ提出します。</li></ol><p>Web Appは検証済みHTMLを端末内キャッシュから起動し、通信できない状態でも動作します。ファイルハッシュ、権限、サイズ、禁止APIの検査に失敗したアプリはプレビューに追加できません。開発版の保存データは公開版と分離されます。APIが使えない場合は、ホストバージョン・アプリ内の権限設定・端末設定を確認してください。</p></section>
 
-      <section id="publish"><h2>4. 公開を申請</h2><p>アプリの審査状況画面から機能説明を添えて審査へ提出します。更新時は変更内容を記載します。承認されるまでは一般の利用者へ配布されません。拡張機能名は原則として作成後に変更できません。</p><p>審査では、必要な権限、扱うデータ、外部通信先、利用者が行う操作、エラー時の挙動を確認します。個人情報や秘密情報を収集する機能は追加できません。</p></section>
+      <section id="publish"><h2>4. 公開を申請</h2><p>CIT Hubアプリ内の審査状況から機能説明を添えて審査へ提出します。更新時は変更内容を記載します。承認されるまでは一般の利用者へ配布されません。拡張機能名は、初回の公開が承認された後は変更できません（下書きの間は変更できます）。</p><p>審査では、必要な権限、扱うデータ、外部通信先、利用者が行う操作、エラー時の挙動を確認します。個人情報や秘密情報を収集する機能は追加できません。</p></section>
 
-      <section id="security"><h2>権限と安全性</h2><ul><li>利用するCIT Hubデータ・端末機能だけをアプリ内の権限設定で宣言します。</li><li>権限宣言とOS権限は別です。カメラ・位置情報・通知などは必要時に利用者の操作を経て要求します。</li><li>Web AppはローカルWebViewで隔離され、外部スクリプト、任意の外部通信、動的コード実行、任意のネイティブコードは利用できません。</li><li>Portal/Manabaのパスワード、OTP秘密鍵、Cookie、CIT Hubセッショントークン、他ユーザー情報はAPIで公開しません。</li></ul><p>実装済みAPI、権限、容量・実行制限は<a href="api.html">APIリファレンス</a>と<a href="api.md">詳細仕様書</a>を参照してください。</p></section>
+      <section id="security"><h2>権限と安全性</h2><ul><li>利用するCIT Hubデータ・端末機能だけをアプリ内の権限設定で申請します。</li><li>アプリ内での権限とOS権限は別です。カメラ・位置情報・通知などは必要時に利用者の操作を経て要求します。</li><li>Web AppはローカルWebViewで隔離され、外部スクリプト、任意の外部通信、動的コード実行、任意のネイティブコードは利用できません。</li><li>Portal/Manabaのパスワード、OTP秘密鍵、Cookie、CIT Hubセッショントークン、他ユーザー情報はAPIで公開しません。</li></ul><p>実装済みAPI、権限、容量・実行制限は<a href="api.html">APIリファレンス</a>と<a href="api.md">詳細仕様書</a>を参照してください。</p></section>
     </main>
-    <aside class="toc-right"><strong>次に読む</strong><a href="api.html">APIリファレンス</a><a href="api.html#permissions">権限と安全性</a><a href="https://developer.cithub.app/">開発者コンソール</a></aside>
+    <aside class="toc-right"><strong>次に読む</strong><a href="api.html">APIリファレンス</a><a href="api.html#permissions">権限と安全性</a></aside>
   </div>
-  <footer class="footer">CIT Hub Developer Documentation · Host API v51 · <a href="documentation.html">ドキュメント</a> · <a href="api.html">APIリファレンス</a> · <a href="https://developer.cithub.app/">コンソール</a></footer>
+  <footer class="footer">CIT Hub Developer Documentation · Host API v80 · <a href="documentation.html">ドキュメント</a> · <a href="api.html">APIリファレンス</a></footer>
 </body>
 </html>

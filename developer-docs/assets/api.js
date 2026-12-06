@@ -53,6 +53,20 @@
     status.textContent = query ? `${visibleCount} 件の項目が見つかりました` : '';
   }));
 
+  const operationSearch = document.querySelector('#operation-search');
+  const operations = [...document.querySelectorAll('.operation')];
+  const operationCount = document.querySelector('#operation-count');
+  operationSearch?.addEventListener('input', () => {
+    const query = operationSearch.value.trim().toLocaleLowerCase('ja');
+    let visible = 0;
+    for (const operation of operations) {
+      const match = !query || operation.dataset.search.includes(query) || operation.textContent.toLocaleLowerCase('ja').includes(query);
+      operation.hidden = !match;
+      if (match) visible += 1;
+    }
+    if (operationCount) operationCount.textContent = `${visible}件`;
+  });
+
   window.addEventListener('keydown', event => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
