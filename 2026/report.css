@@ -49,10 +49,6 @@
 .my-view { max-width: 760px; margin-top: 36px; padding: 19px 23px 21px; border-left: 2px solid #a9afa7; background: #eeefeb; }
 .my-view strong { display: block; color: var(--secondary); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
 .my-view p { margin-top: 9px; line-height: 1.85; }
-.feedback-list { margin-top: 29px; border-top: 1px solid var(--line); }
-.feedback-list article { padding: 23px 0; border-bottom: 1px solid var(--line); }
-.feedback-list h3 { font-size: 17px; line-height: 1.5; }
-.feedback-list p { margin-top: 9px; color: var(--secondary); line-height: 1.85; }
 .response-quotes { max-width: 760px; margin-top: 26px; border-top: 1px solid var(--line); }
 .response-quotes blockquote { margin: 0; padding: 17px 0 18px 20px; border-bottom: 1px solid var(--line); border-left: 2px solid var(--blue); color: var(--ink); font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; white-space: pre-line; }
 .response-thread .response-item { padding: 0 0 21px; border-bottom: 1px solid var(--line); }
