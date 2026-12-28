@@ -53,6 +53,8 @@
 .feedback-list article { padding: 23px 0; border-bottom: 1px solid var(--line); }
 .feedback-list h3 { font-size: 17px; line-height: 1.5; }
 .feedback-list p { margin-top: 9px; color: var(--secondary); line-height: 1.85; }
+.response-quotes { max-width: 760px; margin-top: 26px; border-top: 1px solid var(--line); }
+.response-quotes blockquote { margin: 0; padding: 17px 0 18px 20px; border-bottom: 1px solid var(--line); border-left: 2px solid var(--blue); color: var(--ink); font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; white-space: pre-line; }
 .next-section { border-top: 1px solid var(--ink); background: #e9ebe6; }
 .next-section .section-label { color: var(--secondary); }
 .next-section h2 { font-family: "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif; font-size: clamp(32px,3.8vw,44px); font-weight: 600; }
@@ -85,6 +87,7 @@
   .question-chart { margin-top: 23px; }
   .my-view { margin-top: 28px; padding: 16px 17px 18px; }
   .my-view p { font-size: 15px; }
+  .response-quotes blockquote { padding: 14px 0 15px 14px; font-size: 14px; }
   .next-section { padding-block: 55px; }
 }
 @media (max-width: 380px) {
