@@ -1,17 +1,17 @@
 // Aggregate-only survey results. No student IDs or raw free-text responses.
 window.CITHubSurveyResults = Object.freeze({
   "status": "published",
-  "snapshotAt": "2026年12月28日",
-  "submittedResponses": 451,
+  "snapshotAt": "2027年1月1日",
+  "submittedResponses": 453,
   "detailGroups": [
     {
       "key": "year",
       "title": "学年",
-      "total": 447,
+      "total": 449,
       "items": [
         {
           "label": "1年生",
-          "count": 282
+          "count": 284
         },
         {
           "label": "2年生",
@@ -38,11 +38,11 @@ window.CITHubSurveyResults = Object.freeze({
     {
       "key": "frequency",
       "title": "利用頻度",
-      "total": 442,
+      "total": 444,
       "items": [
         {
           "label": "ほぼ毎日",
-          "count": 290
+          "count": 291
         },
         {
           "label": "週に数回(3-5回程度)",
@@ -50,7 +50,7 @@ window.CITHubSurveyResults = Object.freeze({
         },
         {
           "label": "ほとんど利用していない",
-          "count": 23
+          "count": 24
         },
         {
           "label": "週に1回程度",
@@ -65,7 +65,7 @@ window.CITHubSurveyResults = Object.freeze({
     {
       "key": "helpfulness",
       "title": "学生生活で役に立ったか",
-      "total": 440,
+      "total": 442,
       "items": [
         {
           "label": "とても役に立った",
@@ -73,7 +73,7 @@ window.CITHubSurveyResults = Object.freeze({
         },
         {
           "label": "役に立った",
-          "count": 106
+          "count": 107
         },
         {
           "label": "どちらとも言えない",
@@ -81,7 +81,7 @@ window.CITHubSurveyResults = Object.freeze({
         },
         {
           "label": "利用していないため判断できない",
-          "count": 14
+          "count": 15
         },
         {
           "label": "全く役に立たなかった",
@@ -97,7 +97,7 @@ window.CITHubSurveyResults = Object.freeze({
       "key": "features",
       "title": "利用した機能",
       "multiple": true,
-      "total": 435,
+      "total": 437,
       "items": [
         {
           "label": "manaba・ポータル",
@@ -113,7 +113,7 @@ window.CITHubSurveyResults = Object.freeze({
         },
         {
           "label": "課題一覧・個人ToDo",
-          "count": 202
+          "count": 203
         },
         {
           "label": "バスダイヤ",
@@ -145,7 +145,7 @@ window.CITHubSurveyResults = Object.freeze({
         },
         {
           "label": "この1か月は利用していない",
-          "count": 8
+          "count": 9
         }
       ]
     },
@@ -153,11 +153,11 @@ window.CITHubSurveyResults = Object.freeze({
       "key": "unusedReasons",
       "title": "利用していない理由",
       "multiple": true,
-      "total": 382,
+      "total": 384,
       "items": [
         {
           "label": "必要がなかった",
-          "count": 163
+          "count": 164
         },
         {
           "label": "特にない（必要な機能は利用している）",
@@ -165,14 +165,14 @@ window.CITHubSurveyResults = Object.freeze({
         },
         {
           "label": "覚えていない",
-          "count": 47
-        },
-        {
-          "label": "使い方が分からなかった",
-          "count": 35
+          "count": 49
         },
         {
           "label": "機能の存在を知らなかった",
+          "count": 36
+        },
+        {
+          "label": "使い方が分からなかった",
           "count": 35
         },
         {
@@ -201,15 +201,15 @@ window.CITHubSurveyResults = Object.freeze({
       "key": "devices",
       "title": "利用端末",
       "multiple": true,
-      "total": 451,
+      "total": 453,
       "items": [
         {
           "label": "iPhone",
-          "count": 417
+          "count": 419
         },
         {
           "label": "iPad",
-          "count": 26
+          "count": 27
         },
         {
           "label": "Android",
@@ -228,7 +228,7 @@ window.CITHubSurveyResults = Object.freeze({
     {
       "key": "usability",
       "title": "操作の分かりやすさ",
-      "total": 451,
+      "total": 453,
       "items": [
         {
           "label": "とても分かりやすかった",
@@ -240,7 +240,7 @@ window.CITHubSurveyResults = Object.freeze({
         },
         {
           "label": "どちらとも言えない",
-          "count": 41
+          "count": 42
         },
         {
           "label": "とても分かりにくかった",
@@ -252,14 +252,14 @@ window.CITHubSurveyResults = Object.freeze({
         },
         {
           "label": "利用していないため判断できない",
-          "count": 10
+          "count": 11
         }
       ]
     },
     {
       "key": "issues",
       "title": "利用に支障が出る不具合",
-      "total": 451,
+      "total": 453,
       "items": [
         {
           "label": "なかった",
@@ -267,7 +267,7 @@ window.CITHubSurveyResults = Object.freeze({
         },
         {
           "label": "まれにあった",
-          "count": 89
+          "count": 90
         },
         {
           "label": "ときどきあった",
@@ -279,7 +279,7 @@ window.CITHubSurveyResults = Object.freeze({
         },
         {
           "label": "利用していないため分からない",
-          "count": 20
+          "count": 21
         }
       ]
     },
@@ -287,11 +287,11 @@ window.CITHubSurveyResults = Object.freeze({
       "key": "priorities",
       "title": "改善希望",
       "multiple": true,
-      "total": 451,
+      "total": 453,
       "items": [
         {
           "label": "特にない",
-          "count": 179
+          "count": 180
         },
         {
           "label": "安定性・不具合の修正",
@@ -299,7 +299,7 @@ window.CITHubSurveyResults = Object.freeze({
         },
         {
           "label": "起動や読み込みの速さ",
-          "count": 108
+          "count": 109
         },
         {
           "label": "情報の正確さ・更新の速さ",
@@ -326,15 +326,15 @@ window.CITHubSurveyResults = Object.freeze({
     {
       "key": "continueUse",
       "title": "来学期の利用意向",
-      "total": 451,
+      "total": 453,
       "items": [
         {
           "label": "とてもそう思う",
-          "count": 350
+          "count": 351
         },
         {
           "label": "ややそう思う",
-          "count": 60
+          "count": 61
         },
         {
           "label": "どちらとも言えない",
